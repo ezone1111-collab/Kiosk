@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 /* 글 */
 .h1{font-weight:700;font-size:36px;line-height:1.5;letter-spacing:-.9px;text-align:center;white-space:pre-line}
 .sub{font-weight:400;font-size:24px;line-height:1.5;text-align:center;white-space:pre-line}
-.tb{position:absolute;left:48px;top:130px;width:738px;display:flex;flex-direction:column;align-items:center;z-index:3;pointer-events:none}
+.tb{position:absolute;left:48px;top:120px;width:738px;display:flex;flex-direction:column;align-items:center;z-index:3;pointer-events:none}
 
 /* 머리 */
 .hd{position:absolute;left:48px;top:45px;width:738px;height:31px;z-index:6}
@@ -398,13 +398,13 @@ const URL_MAP={}; const A=p=>URL_MAP[p]||p; const I=n=>A('assets/'+n);
 const SIG=[{v:'media/sig_look.mp4',t:'컵에 카카오 블럭을 담아주세요.'},{v:'media/sig_pour.mp4',t:'카카오 블럭이 담긴 컵에 물을 천천히 부어주세요.'},{v:'media/sig_stir.mp4',t:'뚜껑을 닫고 몰리니요로 카카오를 섞어보세요.'}];
 const FLAVORS={
   sikhida:{en:'Sikhida',ko:'식히다',desc:'달아오른 생각을\n가라앉히고 싶을 때',want:'머리를 식히고 싶다면,',img:'td_sikhida.jpg',
-    detail:'라즈베리와 히비스커스, 페퍼민트를 담은 카카오 블럭이에요.\n붉은 기가 한 겹씩 풀리며 천천히 옅어져요.\n그 모습을 바라보는 동안, 달아오른 머리를 식혀 보세요.',
+    detail:'라즈베리와 히비스커스, 페퍼민트를 담은 카카오 블럭이에요.\n따뜻한 물을 부으면 바깥부터 한 겹씩 풀리며 붉은 기가 옅어져요.\n붉은 기가 빠지는 동안 달아오른 생각도 함께 식혀 보세요.',
     video:'media/sikhida_'+VEXT,van:'media/van_sikhida_'+VEXT,poster:'poster_sikhida.jpg'},
   biuda:{en:'Biuda',ko:'비우다',desc:'가득 찬 생각을\n덜어내고 싶을 때',want:'마음을 비우고 싶다면,',img:'td_biuda.jpg',
-    detail:'현미와 귀리, 바닐라빈을 담은 카카오 블럭이에요.\n흩어져 있던 색이 천천히 한데 모여요.\n그 모습을 바라보는 동안, 잠시 생각을 내려놓아 보세요.',
+    detail:'현미와 귀리, 바닐라빈을 담은 카카오 블럭이에요.\n따뜻한 물을 부으면 가운데가 녹아내리며 하얀 빈자리가 천천히 넓어져요.\n빈자리가 넓어지는 동안 쌓인 생각도 하나씩 덜어 내 보세요.',
     video:'media/biuda_'+VEXT,van:'media/van_biuda_'+VEXT,poster:'poster_biuda.jpg'},
   tuida:{en:'Tuida',ko:'트이다',desc:'막힌 곳을\n열고 싶을 때',want:'막힌 곳을 틔우고 싶다면,',img:'td_tuida.jpg',
-    detail:'오렌지와 유자, 칠리, 카다멈을 담은 카카오 블럭이에요.\n밝은 색이 꽃처럼 갈라지며 밖으로 퍼져 나가요.\n그 모습을 바라보는 동안, 막힌 시야를 틔워 보세요.',
+    detail:'오렌지와 유자, 칠리, 카디멈을 담은 카카오 블럭이에요.\n따뜻한 물을 부으면 여러 갈래로 갈라지며 품고 있던 색이 밖으로 번져요.\n색이 번져 나가는 동안 막혀 있던 생각도 천천히 풀어 보세요.',
     video:'media/tuida_'+VEXT,van:'media/van_tuida_'+VEXT,poster:'poster_tuida.jpg'}
 };
 const CAR_ORDER=['sikhida','biuda','tuida'];
