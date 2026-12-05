@@ -858,6 +858,15 @@ function playVideos(onCar){
   start();
 }
 let pendingPlay=null;
+/* iPad 확인(2026-12-06 v47 캡처): 선택 화면 영상이 '재생 중'인데 시간이 0초에서 안 움직임 → 0.4초마다 보고, 0.8초 넘게 그대로면 다시 틀어 줌 */
+let vdLast=-1, vdStuck=0;
+function carVideo(){ return (cur&&cur.id==='s-car'&&!S.picking)?document.querySelectorAll('#car .item')[S.idx].querySelector('video.melt'):null; }
+function nudge(v){ try{ v.pause(); }catch(e){} try{ if(v.currentTime<0.05) v.currentTime=0.05; }catch(e){} const p=v.play(); if(p&&p.catch) p.catch(()=>{ pendingPlay=()=>v.play(); }); }
+setInterval(()=>{ const v=carVideo(); if(!v||v.readyState<2){ vdLast=-1; vdStuck=0; return; }
+  if(v.paused){ nudge(v); vdStuck=0; return; }
+  if(v.currentTime===vdLast){ if(++vdStuck>=2){ nudge(v); vdStuck=0; } } else vdStuck=0;
+  vdLast=v.currentTime; },400);
+document.addEventListener('touchstart',()=>{ const v=carVideo(); if(v&&(v.paused||vdStuck>0)) nudge(v); },{passive:true});
 document.addEventListener('touchend',()=>{ if(pendingPlay){ const f=pendingPlay; pendingPlay=null; f(); } },{passive:true});
 document.addEventListener('click',()=>{ if(pendingPlay){ const f=pendingPlay; pendingPlay=null; f(); } });
 function step(d){ S.idx=(S.idx+d+CAR_ORDER.length)%CAR_ORDER.length; layoutCar(); }
@@ -1061,7 +1070,7 @@ window.addEventListener('pageshow',e=>{ if(e.persisted) resume(); });
 fit();
 /* iPad Safari: 영상이 화면에 새로 그려지지 않고 멈춰 보이는 문제 — 디버그 글씨가 떠 있으면(계속 바뀌는 고정 요소) 정상 재생됨을 사용자가 확인(2026-12-06).
    그래서 같은 고정 요소를 늘 두고, 평소엔 보이지 않게(투명 글자) 0.5초마다 내용만 바꿈. ?debug=1이면 그대로 보임 */
-const BUILD='v47';
+const BUILD='v48';
 { const dbg=/debug/.test(location.search), d=document.createElement('pre');
   d.style.cssText='position:fixed;z-index:999;margin:0;pointer-events:none;white-space:pre;background:rgba(0,0,0,.75);color:#0f0;'+(dbg?'left:4px;top:4px;padding:6px;font:11px/1.35 monospace':'right:0;bottom:0;padding:1px;font:4px/1.2 monospace');   // v44 debug 상태 그대로(진한 글씨), 평소엔 오른쪽 아래 아주 작게
   document.body.appendChild(d);
