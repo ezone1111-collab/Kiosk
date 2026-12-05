@@ -191,7 +191,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 /* 결제 준비 */
 .olist{position:absolute;left:28px;top:190px;width:778px;height:818px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:20px;padding:10px 20px 30px}   /* 그림자가 잘리지 않도록 여백 */
 .olist::-webkit-scrollbar{display:none}
-.ocard{background:#fff;border-radius:6px;box-shadow:0 0 6px rgba(138,95,96,.6);padding:25px 25px 32px;flex:0 0 auto}
+.ocard{background:#fff;border-radius:6px;box-shadow:0 0 6px rgba(138,95,96,.6);padding:25px 25px 28px;flex:0 0 auto}
 .ocard .hd2{height:45px;border-bottom:.7px solid var(--red);font-family:var(--f-en);font-weight:600;font-size:26px;line-height:34px;letter-spacing:-.26px}
 .orow{position:relative;height:218px;margin-top:15px}
 .orow .im{position:absolute;left:0;top:15px;width:133px;height:133px;border-radius:8px;object-fit:cover;background:var(--ivory)}
@@ -202,10 +202,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .orow .pr .w{font-size:24px}
 .orow .ctl{position:absolute;right:0;top:158px;display:flex;gap:30px;align-items:center}
 .orow .opt{height:45px;border-bottom:.7px solid var(--cacao);font-weight:500;font-size:20px;line-height:30px;letter-spacing:-.4px;padding-top:7px}
-.orow .del{width:46px;height:44px;border-bottom:.7px solid var(--cacao);display:flex;align-items:center;justify-content:center;position:relative}
+.orow .del{width:33px;height:44px;border-bottom:.7px solid var(--cacao);display:flex;align-items:center;justify-content:center;position:relative}
 .orow .del::after,.orow .opt::after{content:'';position:absolute;inset:-12px}
 .orow .opt{position:relative}
 .orow .del img{width:19px;height:20px}
+/* 피그마 [결제 준비 - where you drink] Default(Pod): 사진 133x160, 리추얼 안내 줄 추가 */
+.orow.pod{height:245px}
+.orow.pod .im{height:160px}
+.orow.pod .pr{top:136px}
+.orow.pod .ctl{top:185px}
 .oadd{width:100%;margin-top:15px;height:56px;padding-top:16px;border-top:.7px solid var(--red);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:500;font-size:20px;line-height:30px;letter-spacing:-.4px}
 .oadd img{width:17px;height:18px}
 .oempty{padding:40px 0 30px;text-align:center;font-size:20px;line-height:1.6;color:rgba(43,16,11,.55)}
@@ -750,8 +755,8 @@ function renderOrder(){
   let h='';
   if(S.space){ const sp=SPACE[S.space.type], f=FLAVORS[S.space.flavor];
     h+=`<div class="ocard"><p class="hd2">Where you drink</p>
-      <div class="orow"><img class="im" src="${I(S.space.type==='pod'?'m_pod.jpg':'m_bar.jpg')}" style="object-position:50% 40%">
-        <p class="nm">${sp.en}</p><p class="in">가격 : ${sp.ko} (${won(sp.price)}원)\n휴식 음료 : ${f.ko}${S.space.waiting?' · 대기 주문':''}</p>
+      <div class="orow ${S.space.type==='pod'?'pod':''}"><img class="im" src="${I(S.space.type==='pod'?'m_pod.jpg':'m_bar.jpg')}" style="object-position:50% 40%">
+        <p class="nm">${sp.en}</p><p class="in">가격 : ${sp.ko} (${won(sp.price)}원)\n휴식 음료 : ${f.ko}${S.space.waiting?' · 대기 주문':''}${S.space.type==='pod'?`\n리추얼 안내 : ${S.space.guide?'있음':'없음'}`:''}</p>
         <p class="pr">${won(sp.price)}<span class="w">원</span></p>
         <div class="ctl"><button class="opt" data-act="spopt">옵션 변경</button><button class="del" data-act="rmspace"><img src="${I('ic_trash.png')}"></button></div></div></div>`; }
   const ks=Object.keys(S.items);
