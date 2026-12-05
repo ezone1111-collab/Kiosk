@@ -1058,6 +1058,12 @@ function resume(){ fit(); setTimeout(fit,300); if(!cur) return;
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) resume(); });
 window.addEventListener('pageshow',e=>{ if(e.persisted) resume(); });
 fit();
+/* 확인용: 주소 끝에 ?debug=1 → 왼쪽 위에 빌드 번호와 영상 상태 표시 */
+const BUILD='v44';
+if(/debug/.test(location.search)){ const d=document.createElement('pre'); d.style.cssText='position:fixed;left:4px;top:4px;z-index:999;margin:0;padding:6px;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.35 monospace;pointer-events:none;white-space:pre';
+  document.body.appendChild(d);
+  setInterval(()=>{ const vs=[...(cur?cur.querySelectorAll('video'):[])]; d.textContent=BUILD+' '+(cur&&cur.id)+' '+innerWidth+'x'+innerHeight+(navigator.standalone?' app':' safari')+'\n'+
+    vs.map(v=>(v.className||v.id)+' rs'+v.readyState+' ns'+v.networkState+(v.paused?' PAUSED':' play')+' t'+v.currentTime.toFixed(2)+(v.error?' ERR'+v.error.code:'')+' '+(v.currentSrc||v.src).slice(0,12)).join('\n'); },500); }
 window.NOOC_TEST={fill(){ podIds().forEach(n=>SLOTS[n]=Date.now()+9e5); store.set(SLOTS); }, clear(){ SLOTS={}; store.set(SLOTS); }};
 preload().then(()=>{ build(); bindInput(); fit(); carHeader(); layoutCar(); go('idle'); const b=$('boot'); b.style.opacity=0; setTimeout(()=>b.remove(),700); });
 })();
