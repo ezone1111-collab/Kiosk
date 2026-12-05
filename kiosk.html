@@ -827,9 +827,9 @@ function boostAt(t){ if(t>3.3) t=2.3-(t-3.3)*1.3; if(t<=BOOST[0][0]||t>=BOOST[BO
   let k=0; while(BOOST[k+1][0]<t) k++; const [t0,b0]=BOOST[k],[t1,b1]=BOOST[k+1]; return b0+(b1-b0)*(t-t0)/(t1-t0); }
 /* 렉 줄이기: 새 영상 프레임이 나왔을 때만 텍스처를 올림 (120Hz 화면에서 같은 프레임을 두 번 올리던 것 제거) */
 const RVFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;
-function stkWatch(o){ if(!RVFC||o.watch) return; o.watch=true; const f=()=>{ o.fresh=true; o.v.requestVideoFrameCallback(f); }; o.v.requestVideoFrameCallback(f); }
+function stkWatch(o){}
 function stkDraw(o){ const v=o.v; if(v.readyState<2) return; const t=v.currentTime;
-  if(o.drawn){ if(RVFC){ if(!o.fresh) return; } else if(t===o.last) return; }
+  if(o.drawn&&(o.fresh!==true)&&Math.abs(t-o.last)<1/75) return;   // 같은 프레임(1/75초 안) 다시 올리지 않음 — 120Hz 화면 대비
   o.fresh=false;
   const gl=o.gl; if(o.ub===undefined) o.ub=gl.getUniformLocation(gl.getParameter(gl.CURRENT_PROGRAM),'bst'); gl.uniform1f(o.ub,o.melt?boostAt(t):1); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v); }catch(e){ return; }
   gl.viewport(0,0,o.c.width,o.c.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); o.last=t; o.drawn=true; }
@@ -856,6 +856,13 @@ function playVideos(onCar){
   start();
 }
 let pendingPlay=null;
+/* iOS 저전력 모드·홈 화면 앱은 소리 없는 영상도 자동 재생을 막음 → 첫 터치 때 모든 영상을 한 번 재생·정지해서 풀어 둠 */
+let vidUnlocked=false; const VPLAY=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){ this.__ulk=0; return VPLAY.apply(this,arguments); };   // 앱이 직접 튼 영상은 풀기 과정에서 멈추지 않게 표시
+function unlockVideos(){ if(vidUnlocked) return; vidUnlocked=true;
+  document.querySelectorAll('video').forEach(v=>{ if(!v.paused) return; v.muted=true; v.playsInline=true; v.__ulk=1;
+    try{ const p=VPLAY.call(v); if(p&&p.then) p.then(()=>{ if(v.__ulk===1){ v.pause(); try{ v.currentTime=0; }catch(e){} } }).catch(()=>{ vidUnlocked=false; }); }catch(e){} }); }
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockVideos,{passive:true,capture:true}));
 document.addEventListener('touchend',()=>{ if(pendingPlay){ const f=pendingPlay; pendingPlay=null; f(); } },{passive:true});
 document.addEventListener('click',()=>{ if(pendingPlay){ const f=pendingPlay; pendingPlay=null; f(); } });
 function step(d){ S.idx=(S.idx+d+CAR_ORDER.length)%CAR_ORDER.length; layoutCar(); }
