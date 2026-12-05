@@ -162,13 +162,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .dtx .al{display:inline-block;margin-top:15px;font-weight:500;font-size:16px;line-height:24px;letter-spacing:-.32px;color:var(--red);border-bottom:1px solid var(--red);padding:4px 0 4px}
 .qtyrow{position:absolute;left:48px;width:738px;height:44px;display:flex;justify-content:space-between;align-items:center}
 .qtyrow .lab{font-weight:600;font-size:24px;line-height:1.2}
-.qty{display:flex;align-items:center;gap:11px;border-bottom:.7px solid var(--cacao);padding:4px 3px 5px}
-.qty .b{width:34px;height:34px;display:flex;align-items:center;justify-content:center;position:relative}
+.qty{display:flex;align-items:center;gap:12px;border-bottom:.7px solid var(--cacao);padding:6px 3px 6px}
+.qty .b{width:32px;height:32px;display:flex;align-items:center;justify-content:center;position:relative;padding:0}
+.qty .b svg{width:32px;height:32px;display:block}
 .qty .b::after{content:'';position:absolute;inset:-12px}
-.qty .b img{width:19px;height:20px}
-.qty .b.plus img{width:34px;height:34px}
-.qty .b.minus i{width:28px;height:3px;background:var(--cacao);border-radius:2px}
-.qty .v{font-family:var(--f-en);font-weight:600;font-size:22px;line-height:26px;min-width:13px;text-align:center}
+.qty .v{font-family:var(--f-en);font-weight:600;font-size:22px;line-height:26px;width:20px;text-align:center}
 
 /* 테이크어웨이 */
 .tabs{position:absolute;left:251px;top:106px;width:333px;display:flex;justify-content:space-between}
@@ -749,7 +747,9 @@ function openTDetail(k,q=1,edit=false){
   $('td-tx').innerHTML=`<p class="en">${p.en}</p><p class="ko">${p.ko}</p><p class="ds">${p.detail||(fl&&fl.detail)}</p>${p.obj||p.noag?'':'<p><button class="al" data-act="allergy">원재료·알레르기 보기</button></p>'}`;
   renderTDQty();
 }
-const qtyHTML=(q,dec,inc,k='')=>`<button class="b ${q>1?'minus':''}" data-act="${dec}" data-k="${k}">${q>1?'<i></i>':`<img src="${I('ic_trash.png')}">`}</button><span class="v">${q}</span><button class="b plus" data-act="${inc}" data-k="${k}"><img src="${I('ic_plus.png')}"></button>`;
+/* 수량: 피그마 컴포넌트 [숫자 ](592:2715) 벡터 그대로 — Default(1개)=휴지통, Variant2(2개 이상)=빼기 */
+const QSVG={trash:'<svg viewBox="3 6 32 32" fill="#2A0F0A"><path d="M14.9771 27.1529C14.3559 27.1529 13.8477 26.6447 13.8477 26.0235V19.9906C13.8477 19.3694 14.3559 18.8612 14.9771 18.8612C15.5982 18.8612 16.1065 19.3694 16.1065 19.9906V26.0235C16.1065 26.6447 15.5982 27.1529 14.9771 27.1529Z"/><path d="M18.9951 27.1529C18.374 27.1529 17.8657 26.6447 17.8657 26.0235V19.9906C17.8657 19.3694 18.374 18.8612 18.9951 18.8612C19.6163 18.8612 20.1245 19.3694 20.1245 19.9906V26.0235C20.1245 26.6447 19.6163 27.1529 18.9951 27.1529Z"/><path d="M23.0239 27.1529C22.4028 27.1529 21.8945 26.6447 21.8945 26.0235V19.9906C21.8945 19.3694 22.4028 18.8612 23.0239 18.8612C23.6451 18.8612 24.1534 19.3694 24.1534 19.9906V26.0235C24.1534 26.6447 23.6451 27.1529 23.0239 27.1529Z"/><path d="M26.1392 35.2094C26.1392 35.2094 26.1109 35.2094 26.0921 35.2094C26.0733 35.2094 26.0639 35.2094 26.045 35.2094H11.9556C11.9556 35.2094 11.9274 35.2094 11.9086 35.2094C11.8898 35.2094 11.8803 35.2094 11.8615 35.2094C11.278 35.2094 10.7886 34.7671 10.7415 34.1835L9.09446 16.1224C9.03799 15.5294 8.54857 15.0871 7.95563 15.0871H7.91799C7.29681 15.0871 6.78857 14.5788 6.78857 13.9577C6.78857 13.3365 7.29681 12.8188 7.91799 12.8188H13.6968C14.3274 12.8188 14.8356 12.3106 14.8356 11.68V9.92943C14.8356 9.30825 15.3439 8.80002 15.965 8.80002H21.998C22.6192 8.80002 23.1274 9.30825 23.1274 9.92943V11.68C23.1274 12.3106 23.6356 12.8188 24.2662 12.8188H30.045C30.6662 12.8188 31.1745 13.3271 31.1745 13.9483C31.1745 14.5694 30.6662 15.0871 30.045 15.0871H30.0074C29.4145 15.0871 28.925 15.5294 28.8686 16.1224L27.2309 34.1835C27.1745 34.7671 26.6945 35.2094 26.1109 35.2094H26.1392ZM13.3392 15.0777C12.8121 15.0777 12.3039 15.3035 11.9462 15.6894C11.5886 16.0753 11.4098 16.6024 11.4568 17.1294L12.5674 29.3835C12.7556 31.4071 14.4215 32.9318 16.445 32.9318H21.5368C23.5697 32.9318 25.2356 31.4071 25.4239 29.3835L26.5345 17.1294C26.5815 16.6024 26.4027 16.0753 26.045 15.6894C25.6874 15.3035 25.1792 15.0777 24.6521 15.0777H13.3392ZM17.998 11.0588C17.5086 11.0588 17.1227 11.4541 17.1227 11.9341C17.1227 12.4141 17.518 12.8094 17.998 12.8094H20.0121C20.5015 12.8094 20.8874 12.4141 20.8874 11.9341C20.8874 11.4541 20.4921 11.0588 20.0121 11.0588H17.998Z"/></svg>',minus:'<svg viewBox="3 6 32 32" fill="#2A0F0A"><path d="M31.4696 20.58H6.52959C5.76959 20.58 5.11959 21.14 5.04959 21.86C5.00959 22.27 5.13959 22.65 5.40959 22.95C5.67959 23.24 6.05959 23.41 6.45959 23.41H31.5196C31.9196 23.41 32.2996 23.24 32.5696 22.95C32.8396 22.65 32.9696 22.26 32.9296 21.86C32.8596 21.14 32.2196 20.58 31.4596 20.58H31.4696Z"/></svg>',plus:'<svg viewBox="79 6 32 32" fill="#2A0F0A"><path d="M94.8685 36.0141C94.1909 35.9482 93.6638 35.3459 93.6638 34.6306V25.8024C93.6638 24.4376 92.5532 23.3271 91.1885 23.3271H82.3132C81.9368 23.3271 81.5791 23.1671 81.325 22.8941C81.0709 22.6118 80.9485 22.2447 80.9862 21.8682C81.0521 21.1906 81.6544 20.6635 82.3697 20.6635H91.1979C92.5627 20.6635 93.6732 19.5529 93.6732 18.1882V9.31294C93.6732 8.57882 94.2756 7.97647 95.0097 7.97647C95.0568 7.97647 95.0944 7.97647 95.1415 7.97647C95.8191 8.04235 96.3462 8.64471 96.3462 9.36V18.1882C96.3462 19.5529 97.4568 20.6635 98.8215 20.6635H107.65C108.356 20.6635 108.967 21.1906 109.033 21.8682C109.071 22.2541 108.949 22.6118 108.694 22.8941C108.44 23.1671 108.083 23.3271 107.706 23.3271H98.8215C97.4568 23.3271 96.3462 24.4376 96.3462 25.8024V34.6871C96.3462 35.4212 95.7438 36.0235 95.0097 36.0235C94.9627 36.0235 94.925 36.0235 94.8779 36.0235L94.8685 36.0141Z"/></svg>'};
+const qtyHTML=(q,dec,inc,k='')=>`<button class="b ${q>1?'minus':'trash'}" data-act="${dec}" data-k="${k}">${q>1?QSVG.minus:QSVG.trash}</button><span class="v">${q}</span><button class="b plus" data-act="${inc}" data-k="${k}">${QSVG.plus}</button>`;
 function renderTDQty(){ const {k,q}=S.td; $('td-q').innerHTML=qtyHTML(q,'tdec','tinc'); $('td-p').textContent=won(PRODUCTS[k].price*q); }
 function renderOrder(){
   let h='';
@@ -913,8 +913,8 @@ function riseTDetail(){
   td.classList.add('notr'); td.style.background='transparent'; td.style.zIndex=5; td.classList.add('on'); cur=td; renderBars();
   hd.style.opacity=0; bar.style.transform='translateY(220px)';
   const o={duration:850,easing:'cubic-bezier(.3,.1,.2,1)',fill:'both'};
-  const an=body.map(e=>{ e.getAnimations().forEach(x=>x.cancel()); return e.animate([{transform:'translateY(1194px)'},{transform:'none'}],o); });
-  const bg=document.createElement('div'); bg.style.cssText='position:absolute;left:0;top:0;width:834px;height:1194px;background:#fff;pointer-events:none'; td.insertBefore(bg,td.firstChild);
+  const an=body.map(e=>{ e.getAnimations().forEach(x=>x.cancel()); const k=parseFloat(getComputedStyle(e).scale)||1; return e.animate([{transform:`translateY(${1194/k}px)`},{transform:'none'}],o); });   // 사진은 scale(--k2)이 걸려 있어 이동 거리를 나눠 줌 → 바탕·글과 같은 속도로 올라옴
+  const bg=document.createElement('div'); bg.style.cssText='position:absolute;left:0;top:0;width:calc(834px + 2*var(--bx,0px));height:calc(1194px + 2*var(--by,0px));translate:0 0;background:#fff;pointer-events:none'; td.insertBefore(bg,td.firstChild);
   bg.animate([{transform:'translateY(1194px)'},{transform:'none'}],o);
   an[0].onfinish=()=>{ if(pv&&pv!==td) pv.classList.remove('on'); bg.remove(); td.style.background=''; td.style.zIndex=''; td.classList.remove('notr'); body.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));
     hd.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out',fill:'forwards'}).onfinish=function(){ hd.style.opacity=''; hd.getAnimations().forEach(x=>x.cancel()); };
