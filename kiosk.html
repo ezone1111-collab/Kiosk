@@ -378,9 +378,10 @@ const CFG = {
   hloadHold: .5,       // [환기 로딩] 문구가 머무는 시간(초)
   hlOut: .6,           // [환기 로딩] 문구가 사라지는 시간(초) — 상세가 올라오는 동안
   payLoad: 3.5,        // [결제 로딩]이 머무는 시간(초)
+  qrAuto: 120,         // [QR]이 떠 있는 최대 시간(초). 폰에서 QR 페이지를 열면 그 전에 바로 다음 화면으로
   ticketAuto: 3,       // [교환표 제공] → [끝] 자동 전환(초)
-  endToQr: 3.5,        // [끝] → [QR] 자동 전환(초)
-  qrAuto: 60,          // [QR] → 처음으로 자동 전환(초)
+  endAuto: 15,         // [끝] → 처음으로 자동 전환(초)
+  relay: 'https://ntfy.sh/',   // QR 접속 알림 중계(무료 공개 서버). 폰 페이지가 이 주소/nooc-<주문코드>로 알리면 키오스크가 받음. ''이면 끔(2분 타이머만)
   arBase: 'https://ezone1111-collab.github.io/nooc/',
 };
 
@@ -602,6 +603,7 @@ function build(){
     <div class="tb" style="left:50px;width:736px"><p class="h1" id="e-title"></p><p class="sub" id="e-sub"></p></div>
     <div class="endic" id="e-ic"></div>
     <div class="glow" style="top:844px;height:350px"></div>
+    <button class="btn1 press" data-act="restart" style="z-index:4">처음으로</button>
   </section>
 
   <!-- [QR] -->
@@ -611,7 +613,7 @@ function build(){
     <div id="qrbox" style="position:absolute;left:264px;top:299px;width:305px;height:305px"></div>
     <p class="sub" style="position:absolute;left:48px;top:740px;width:736px;z-index:3">QR코드를 찍으면 오늘의 스티커를 볼 수 있어요.\n\n스티커와 함께 사진을 찍어\nnooc을 태그해 인스타그램 스토리에 올려 주세요.\n추첨으로 nooc 키링을 보내 드려요.</p>
     <div class="glow" style="top:844px;height:350px"></div>
-    <button class="btn1 press" data-act="restart" style="z-index:4">처음으로</button>
+    <button class="btn1 press" data-act="qrdone" style="z-index:4">다음으로</button>
   </section>
 
   <!-- [원재료·알레르기] -->
@@ -684,10 +686,14 @@ function glowShift(id, from, to, after){
   go(id); if(after) after();
   const a=w.animate([{top:from[0]+'px',height:from[1]+'px'},{top:to[0]+'px',height:to[1]+'px'}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}); a.onfinish=()=>setTimeout(()=>w.remove(),200);
 }
-function glowGrow(id, fromH, toH, after){
+function glowGrow(id, fromH, toH, after, btn){
   const w=document.createElement('div'); w.className='glow'; w.style.cssText+=`bottom:0;top:auto;height:${fromH}px;z-index:60`; stage.appendChild(w);
   go(id); if(after) after();
-  const a=w.animate([{height:fromH+'px'},{height:toH+'px'}],{duration:1100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}); a.onfinish=()=>setTimeout(()=>w.remove(),200);
+  const o={duration:1100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'};
+  // btn: 하단 버튼은 제자리에 그대로 두고 그라데이션만 그 뒤로 차오름 (그라데이션 위에 복제본을 고정해 띄웠다가 원래 버튼으로 바꿈)
+  let c=null, b=btn&&cur&&cur.querySelector('.btn1');
+  if(b){ c=b.cloneNode(true); c.style.cssText+=';z-index:61;pointer-events:none;translate:var(--bx) var(--by)'; stage.appendChild(c); b.style.visibility='hidden'; }
+  const a=w.animate([{height:fromH+'px'},{height:toH+'px'}],o); a.onfinish=()=>setTimeout(()=>{ w.remove(); if(c){ b.style.visibility=''; c.remove(); } },200);
 }
 // 다음 화면으로 넘어가면 떠 있던 알림은 아래로 내려감
 function hideToast(){ clearTimeout(timers.toastIn); clearTimeout(timers.toast); const t=$('toast'); if(t) t.classList.remove('on'); }
@@ -975,8 +981,18 @@ function arURL(){
   const parts=[];
   if(S.space) parts.push(FLC[S.space.flavor]+':'+(S.space.type==='pod'?'p':'q'));
   Object.entries(S.items).forEach(([k,q])=>{ const p=PRODUCTS[k]; const c=p.fl?FLC[p.fl]:(k==='b_set'?'x':null); if(!c) return; for(let i=0;i<q;i++) parts.push(c+':t'); });
-  return CFG.arBase+'?cart='+parts.join(',')+'&seed='+(1+Math.floor(Math.random()*9999));
+  return CFG.arBase+'?cart='+parts.join(',')+'&seed='+(1+Math.floor(Math.random()*9999))+(S.tok?'&k='+S.tok:'');
 }
+/* QR 접속 감지: 폰 페이지가 열리면 relay/nooc-<주문코드>로 신호를 보냄 → 여기서 받아 [QR]을 바로 넘김.
+   인터넷이 없거나 중계 서버에 닿지 않으면 조용히 실패하고 CFG.qrAuto 타이머로 넘어감 */
+let QRES=null;
+function qrListen(){
+  qrStop(); if(!CFG.relay||!S.tok||!window.EventSource) return;
+  try{ QRES=new EventSource(CFG.relay+'nooc-'+S.tok+'/sse?since='+(S.payAt||'10m'));
+    QRES.onmessage=e=>{ let d={}; try{ d=JSON.parse(e.data); }catch(x){} if(d.event&&d.event!=='message') return; qrStop(); if(cur&&cur.id==='s-qr') act('qrdone'); };
+  }catch(e){ QRES=null; }
+}
+function qrStop(){ if(QRES){ try{ QRES.close(); }catch(e){} QRES=null; } }
 function renderQR(){
   const url=S.arUrl||arURL(); let G; try{ G=makeQR(url); }catch(e){ $('qrbox').textContent=''; return; }
   const n=G.length, q=2, W=n+q*2; let r=''; G.forEach((row,y)=>row.forEach((on,x)=>{ if(on) r+=`M${x+q} ${y+q}h1v1h-1z`; }));
@@ -985,7 +1001,7 @@ function renderQR(){
 
 /* ───────────── 입력 처리 ───────────── */
 function addItem(k,n=1){ S.items[k]=(S.items[k]||0)+n; if(S.items[k]<=0) delete S.items[k]; }
-function resetAll(){ setPane('main',true); S.space=null; S.items={}; S.mode='pod'; S.idx=0; S.waiting=false; S.tab='block'; S.slot=null; S.arUrl=null; S.td=null; lastCount=0; $('full').classList.remove('on'); $('guide').classList.remove('on'); }
+function resetAll(){ setPane('main',true); S.space=null; S.items={}; S.mode='pod'; S.idx=0; S.waiting=false; S.tab='block'; S.slot=null; S.arUrl=null; S.tok=null; qrStop(); S.td=null; lastCount=0; $('full').classList.remove('on'); $('guide').classList.remove('on'); }
 function act(a, el){
   const k=el&&el.dataset.k;
   switch(a){
@@ -1025,13 +1041,20 @@ function act(a, el){
     case 'oinc': addItem(k,1); renderOrder(); renderBars(); break;
     case 'pay': {
       if(!count()) break;
+      S.tok=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4); S.payAt=Math.floor(Date.now()/1000)-5;
       S.arUrl=arURL();
       S.slot=(S.space&&S.space.type==='pod'&&!S.space.waiting)?occupy():null;
       if(S.space&&S.space.type==='pod'&&!S.space.waiting&&S.slot===null) S.space.waiting=true;
       if(S.space&&S.space.type==='pod'&&S.space.waiting){ SLOTS={}; store.set(SLOTS); }   // 만석일 때 대기 주문이 결제되면 칸을 모두 비움
-      // 교환표 화면은 Pod/Bar와 Takeaway 상품을 함께 샀을 때만
+      // 결제 후 순서: [QR] → (Pod/Bar와 Takeaway를 함께 샀을 때만 [교환표 제공]) → [끝(POD/QUICK)]
       go('pay');
-      timers.auto=setTimeout(()=>{ if(S.space&&Object.keys(S.items).length){ glowShift('ticket',[1075,190],[1004,190]); timers.auto=setTimeout(()=>act('ticketnext'),CFG.ticketAuto*1000); } else act('ticketnext'); },CFG.payLoad*1000);
+      timers.auto=setTimeout(()=>act('toqr'),CFG.payLoad*1000);
+      break; }
+    case 'qrdone': {
+      if(!cur||cur.id!=='s-qr') break;
+      clearTimeout(timers.auto); qrStop();
+      if(S.space&&Object.keys(S.items).length){ glowShift('ticket',[844,350],[1004,190]); timers.auto=setTimeout(()=>act('ticketnext'),CFG.ticketAuto*1000); }
+      else act('ticketnext');
       break; }
     case 'ticketnext': {
       clearTimeout(timers.auto); const sp=S.space, t=$('e-title'), s=$('e-sub'), ic=$('e-ic');
@@ -1039,11 +1062,11 @@ function act(a, el){
       else if(sp&&sp.type==='pod'){ t.textContent='주문이 접수됐어요.'; s.textContent='앞사람의 한 잔이 끝나면\n카카오톡으로 알려 드릴게요.'; ic.innerHTML=`<img src="${I('endpod.svg')}" style="opacity:.35">`; }
       else if(sp){ t.textContent='주문이 완료되었어요.'; s.textContent='직원이 안내해주는 자리로 와주세요.\n카카오 블럭을 건네 드릴게요.'; ic.innerHTML=`<img src="${I('ic_bar.svg')}" style="width:146.25px;height:141.375px">`; }
       else { t.textContent='주문이 끝났어요.'; s.textContent='카운터에서 준비된 상품을\n받아 가세요.'; ic.innerHTML=`<img src="${I('ic_take.svg')}" style="width:150px;height:150px">`; }
-      const nx=()=>{ timers.auto=setTimeout(()=>act('toqr'),CFG.endToQr*1000); };
-      if(cur&&cur.id==='s-ticket') glowGrow('end',190,350,nx); else if(cur&&cur.id==='s-pay') glowShift('end',[1075,190],[844,350],nx); else { go('end'); nx(); }
+      const nx=()=>{ timers.auto=setTimeout(()=>act('restart'),CFG.endAuto*1000); };
+      if(cur&&(cur.id==='s-ticket'||cur.id==='s-qr')) glowGrow('end',190,350,nx,true); else { go('end'); nx(); }
       break; }
-    case 'toqr': { clearTimeout(timers.auto); renderQR(); const nx=()=>{ timers.auto=setTimeout(()=>act('restart'),CFG.qrAuto*1000); }; if(cur&&cur.id==='s-end') glowTo('qr',350,350,nx); else { go('qr'); nx(); } break; }
-    case 'restart': resetAll(); go('idle'); break;
+    case 'toqr': { clearTimeout(timers.auto); renderQR(); const nx=()=>{ qrListen(); timers.auto=setTimeout(()=>act('qrdone'),CFG.qrAuto*1000); }; if(cur&&cur.id==='s-pay') glowTo('qr',190,350,nx); else { go('qr'); nx(); } break; }
+    case 'restart': clearTimeout(timers.auto); resetAll(); go('idle'); break;
   }
 }
 function bindInput(){
