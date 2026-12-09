@@ -1042,14 +1042,14 @@ function hmCart(){
 }
 
 /* 자리 (피그마 [흠]·[흠2]·[흠3], 834×1194) */
-const HM_C5=[[374,335],[176,492],[564,526],[302,776],[494,903]];          // [흠] 카드 5개 = 피그마 그대로
+const HM_C5=[[328,335],[124,478],[527,527],[242,755],[450,889]];   // 2026-12-09 피그마 수정: 카드 172×242          // [흠] 카드 5개 = 피그마 그대로
 const HM_M5=[[374,367],[206,542],[546,597],[306,769],[449,898]];          // [흠2] 그래픽 5개
 // 1~4개는 폰1 배치(폰 '폰 1-배치1~4')를 iPad 크기로 옮김: 가로는 가운데 기준 1.5배, 세로는 피그마 5개 배치에 맞춘 비율
 const HM_PL={1:[[145,363]],2:[[229,364],[59,363]],3:[[229,296],[59,363],[177,554]],4:[[229,296],[59,363],[186,491],[39,657]]};
-const HCW=140, HCH=202, HMS=110;
+const HCW=172, HCH=242, HMS=110;
 function hmCardPos(){ const n=H.cart.length;
   if(n===5) return HM_C5;
-  if(HM_PL[n]) return HM_PL[n].map(([x,y])=>[Math.round(417+((x+56.5)-201)*1.5-HCW/2), Math.round(1.568*y-98)]);
+  if(HM_PL[n]) return HM_PL[n].map(([x,y])=>[Math.round(417+((x+56.5)-201)*1.5-HCW/2), Math.round(270+(y-232)*1.482)]);
   const out=[], ov=(a,b)=>Math.max(0,Math.min(a[0],b[0])+HCW-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1],b[1])+HCH-Math.max(a[1],b[1]));
   for(let i=0;i<n;i++){ let best=null,bs=1e18; for(let t=0;t<400;t++){ const p=[48+Math.random()*(738-HCW),270+Math.random()*(1140-HCH-270)];
     const s=out.reduce((v,q)=>v+ov(p,q),0); if(s<bs){bs=s;best=p;} if(s===0) break; } out.push(best.map(Math.round)); }
@@ -1097,11 +1097,11 @@ const HM_CSS=`
 #hm-grad{opacity:0;transition:opacity .7s ease}#hm-grad.on{opacity:1}
 #hm-st{position:absolute;inset:0}
 #hm-skip{position:absolute;inset:0;z-index:4}
-.hmcard{position:absolute;width:${HCW}px;height:${HCH}px;background:#fff;border-radius:4px;box-shadow:0 0 2px rgba(138,95,96,.5);display:flex;flex-direction:column;align-items:center;padding:7px 10px 10px;will-change:transform,opacity}
-.hmcard .im{width:120px;height:120px;border-radius:2.325px;overflow:hidden;flex:none}.hmcard .im.sq{border-radius:0}
+.hmcard{position:absolute;width:${HCW}px;height:${HCH}px;background:#fff;border-radius:4px;box-shadow:0 0 2px rgba(138,95,96,.5);display:flex;flex-direction:column;align-items:center;padding:7px 12px 15px 10px;will-change:transform,opacity}
+.hmcard .im{width:150px;height:150px;border-radius:2.325px;overflow:hidden;flex:none}.hmcard .im.sq{border-radius:0}
 .hmcard .im img{width:100%;height:100%;object-fit:cover;display:block}
-.hmcard .e{margin-top:8px;font-family:var(--f-en);font-weight:600;font-size:26px;line-height:1.3;letter-spacing:-.26px;margin-bottom:-4px}
-.hmcard .k{font-weight:600;font-size:18px;line-height:1.5;letter-spacing:-.36px}
+.hmcard .e{margin-top:8px;font-family:var(--f-en);font-weight:600;font-size:28px;line-height:1.3;letter-spacing:-.28px;margin-bottom:-4px}
+.hmcard .k{font-weight:600;font-size:20px;line-height:1.5;letter-spacing:-.4px}
 .hmmot{position:absolute;will-change:transform,opacity}.hmmot svg{width:100%;height:100%;display:block;overflow:visible}
 #hm-txt{position:absolute;left:49px;top:803px;width:736px;z-index:3;transition:opacity .7s ease}
 .btn2{position:absolute;left:48px;top:1058px;width:738px;height:92px;display:flex;gap:20px;z-index:4;transition:opacity .7s ease}
@@ -1114,6 +1114,7 @@ const HM_CSS=`
 #hm-nocam button{width:300px;height:80px;border-radius:12px;font-weight:700;font-size:24px}
 #hm-cd{position:absolute;left:0;right:0;top:50%;margin-top:-120px;text-align:center;font-family:var(--f-kr);font-weight:700;font-size:200px;line-height:240px;color:#fff;text-shadow:0 0 30px rgba(43,16,11,.35);opacity:0;pointer-events:none}
 #hm-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#hm-filt,#hm-fring{display:none!important}
 #hm-filt{position:absolute;left:0;top:906px;width:834px;height:78px;z-index:7;touch-action:none;overflow:hidden}
 #hm-ftrack{position:absolute;left:0;top:9px;height:60px;display:flex;gap:30px;transition:transform .35s cubic-bezier(.3,.1,.25,1)}
 #hm-ftrack.drag{transition:none}
@@ -1144,7 +1145,7 @@ function hmStart(){
     c.innerHTML=`<div class="im${f.set?' sq':''}"><img src="${I(f.th)}"></div><p class="e">${f.en}</p><p class="k">${f.ko}</p>`; host.appendChild(c); H.cards.push(c); });
   const fixed=!H.cart.some(o=>o.c==='x')&&H.cart.length<=5, placed=[];
   const gapTo=(x,y)=>placed.reduce((m,[px,py])=>Math.min(m,Math.hypot(px-x,py-y)),1e9);
-  const spot=o=>{ const [cx,cy]=[CP[o.card][0]+HCW/2-HMS/2, CP[o.card][1]+101-HMS/2];
+  const spot=o=>{ const [cx,cy]=[CP[o.card][0]+HCW/2-HMS/2, CP[o.card][1]+HCH/2-HMS/2];
     if(fixed) return H.cart.length===5?HM_M5[o.card]:[cx,cy];
     let bp=[cx,cy], bd=-1;
     for(let r=90,t=0;t<600;t++,r=Math.min(300,r+.6)){ const a=Math.random()*Math.PI*2, x=Math.max(48,Math.min(786-HMS,cx+Math.cos(a)*r*(.5+.5*Math.random()))), y=Math.max(270,Math.min(1130-HMS,cy+Math.sin(a)*r*(.5+.5*Math.random())));
@@ -1262,7 +1263,7 @@ function hmPlace(faces){
 function hmSvgImg(svg,w,h){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg width="${w}" height="${h}" `)); }); }
 async function hmCompose(st){
   const fc=document.createElement('canvas'); fc.width=PW*FX; fc.height=FH*FX; const fx=fc.getContext('2d');
-  const FRC=H.mode==='cacao'?HINK:HYEL, LGC=H.mode==='cacao'?HYEL:HINK;   // Yellow: 노란 틀+갈색 로고 / Cacao: 갈색 틀+노란 로고 (2026-12-04 결정)
+  const FRC=HINK, LGC=HYEL;   // 2026-12-09 사용자: 필터 없음, 틀은 피그마 [흠5] 그대로 = 갈색 틀 + 노란 로고 (스티커는 Yellow)
   fx.fillStyle=FRC; fx.fillRect(0,0,fc.width,fc.height); fx.drawImage(H.photo,0,0);
   for(const o of st){ try{ const im=await hmSvgImg(hmSticker(o.id,H.mode),o.s*FX,o.s*FX); fx.save(); fx.translate(o.x*FX,o.y*FX); fx.rotate(o.rot*Math.PI/180); fx.drawImage(im,-o.s*FX/2,-o.s*FX/2,o.s*FX,o.s*FX); fx.restore(); }catch(e){ console.warn(e); } }
   try{ const lg=await hmSvgImg(HM_LOGO.replace(/#FCF1C2/gi,LGC),68*FX,18*FX); fx.drawImage(lg,148*FX,513*FX,68*FX,18*FX); }catch(e){ console.warn(e); }
