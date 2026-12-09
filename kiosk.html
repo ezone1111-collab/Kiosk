@@ -1055,7 +1055,8 @@ function hmCardPos(){ const n=H.cart.length;
     const s=out.reduce((v,q)=>v+ov(p,q),0); if(s<bs){bs=s;best=p;} if(s===0) break; } out.push(best.map(Math.round)); }
   return out; }
 function hmStickPos(i){ const N=H.items.length;
-  if(N<=6){ const row=Math.floor(i/3), inRow=Math.min(3,N-row*3), X={3:[209,362,512],2:[278,444],1:[361]}; return [X[inRow][i%3],393+row*144,120]; }
+  // 피그마 [흠3 1단](3개 이하, y440) · [흠3 2단](4~6개, y386 / 530), 스티커 130px
+  if(N<=6){ const row=Math.floor(i/3), inRow=Math.min(3,N-row*3), X={3:[199,352,502],2:[268,434],1:[351]}; return [X[inRow][i%3],N<=3?440:386+row*144,130]; }
   const S2=96, GX=128, GY=118, per=4, row=Math.floor(i/per), inRow=Math.min(per,N-row*per), x0=417-(inRow-1)*GX/2;
   return [x0+(i%per)*GX-S2/2, 360+row*GY, S2]; }
 
@@ -1102,7 +1103,7 @@ const HM_CSS=`
 .hmcard .e{margin-top:8px;font-family:var(--f-en);font-weight:600;font-size:26px;line-height:1.3;letter-spacing:-.26px;margin-bottom:-4px}
 .hmcard .k{font-weight:600;font-size:18px;line-height:1.5;letter-spacing:-.36px}
 .hmmot{position:absolute;will-change:transform,opacity}.hmmot svg{width:100%;height:100%;display:block;overflow:visible}
-#hm-txt{position:absolute;left:49px;top:817px;width:736px;z-index:3;transition:opacity .7s ease}
+#hm-txt{position:absolute;left:49px;top:803px;width:736px;z-index:3;transition:opacity .7s ease}
 .btn2{position:absolute;left:48px;top:1058px;width:738px;height:92px;display:flex;gap:20px;z-index:4;transition:opacity .7s ease}
 .btn2 button{flex:1;border-radius:12px;font-weight:700;font-size:26px;letter-spacing:-.65px;display:flex;align-items:center;justify-content:center}
 .btn2 .btn-w{box-shadow:0 0 1px rgba(126,25,30,.75)}
@@ -1228,9 +1229,12 @@ async function hmCapture(){
 /* ---------- 얼굴 찾기 (MediaPipe, 인터넷에서 불러옴) — 못 쓰면 사진 가운데를 얼굴 자리로 보고 피함 ---------- */
 let HFD=null, HFDp=null;
 function hmFaceLoad(){ if(HFDp) return HFDp;
-  HFDp=(async()=>{ try{ const V=await import(HM.faceLib+'/vision_bundle.mjs'); const fs=await V.FilesetResolver.forVisionTasks(HM.faceLib+'/wasm');
-      HFD=await V.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:HM.faceModel,delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.45}); }
-    catch(e){ console.warn('face',e); HFD=null; HFDp=null; } return HFD; })();
+  // 1) 키오스크와 같은 저장소의 face/ 폴더 (GitHub에 함께 올림)  2) 없으면 인터넷(CDN)
+  const srcs=[]; if(/^https?:/.test(location.protocol)) srcs.push([new URL('face/',location.href).href.replace(/\/$/,''),new URL('face/face.tflite',location.href).href,'']);
+  srcs.push([HM.faceLib,HM.faceModel,'/wasm']);
+  HFDp=(async()=>{ for(const [lib,model,w] of srcs){ try{ const V=await import(lib+'/vision_bundle.mjs'); const fs=await V.FilesetResolver.forVisionTasks(lib+w);
+      HFD=await V.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.45}); return HFD; }
+    catch(e){ console.warn('face',lib,e); } } HFD=null; HFDp=null; return null; })();
   return HFDp; }
 async function hmFaces(c){ // 결과: 사진 칸(364×498) 좌표의 얼굴 상자들. null = 찾기 실패(가운데를 피함)
   try{ const d=await Promise.race([hmFaceLoad(),new Promise(r=>setTimeout(()=>r(null),3500))]); if(!d) return null;
@@ -1414,8 +1418,4 @@ if(/debug/.test(location.search)){ const dbg=true, d=document.createElement('pre
   setInterval(()=>{ const vs=[...(cur?cur.querySelectorAll('.fp'):[])]; d.textContent=BUILD+' '+(cur&&cur.id)+' '+innerWidth+'x'+innerHeight+(navigator.standalone?' app':' safari')+'\n'+
     vs.map(v=>(v.className||v.id)+' rs'+v.readyState+' ns'+v.networkState+(v.paused?' PAUSED':' play')+' t'+v.currentTime.toFixed(2)+(v.error?' ERR'+v.error.code:'')+' '+(v.dataset.fp||'')+(v.__fpOk?' img':' noimg')).join('\n'); },500); }
 window.NOOC_TEST={fill(){ podIds().forEach(n=>SLOTS[n]=Date.now()+9e5); store.set(SLOTS); }, clear(){ SLOTS={}; store.set(SLOTS); }};
-preload().then(()=>{ build(); hmBuild(); fpInit(document); bindInput(); fit(); carHeader(); layoutCar(); go('idle'); const b=$('boot'); b.style.opacity=0; setTimeout(()=>b.remove(),700); });
-})();
-</script>
-</body>
-</html>
+preload().then(()=>{ build(); hmBuild(); fpInit(document); bindInput(); fit(); carHeader(); layoutCar(); go('idle');
